@@ -1,0 +1,1090 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>智能场景中心</title>
+  <style>
+    :root {
+      --ink: #172033;
+      --muted: #667085;
+      --line: #d9dee8;
+      --panel: #ffffff;
+      --bg: #edf0f5;
+      --soft: #f7f8fb;
+      --accent: #9a244b;
+      --teal: #1e6b75;
+      --green: #287156;
+      --blue: #315f9f;
+      --gold: #9a7428;
+      --shadow: 0 18px 50px rgba(23, 32, 51, 0.12);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--bg);
+      font-family: "Microsoft YaHei", "PingFang SC", "Helvetica Neue", Arial, sans-serif;
+    }
+    button, input, textarea, select {
+      font: inherit;
+    }
+    button {
+      cursor: pointer;
+      border: 0;
+    }
+    .app {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr;
+    }
+    .main {
+      min-width: 0;
+      height: 100vh;
+      overflow: auto;
+    }
+    .home-head {
+      position: sticky;
+      top: 0;
+      z-index: 8;
+      background: rgba(237, 240, 245, 0.94);
+      backdrop-filter: blur(12px);
+      padding: 28px 32px 18px;
+      border-bottom: 1px solid var(--line);
+    }
+    .home-title {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 24px;
+      align-items: end;
+      max-width: 1360px;
+      margin: 0 auto;
+    }
+    .kicker {
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 0;
+      margin-bottom: 8px;
+    }
+    h1, h2, h3, p { margin: 0; }
+    h1 {
+      font-size: 38px;
+      line-height: 1.15;
+      letter-spacing: 0;
+    }
+    .home-title span {
+      display: block;
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.55;
+      max-width: 780px;
+    }
+    .home-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 110px);
+      gap: 10px;
+    }
+    .stat {
+      min-height: 72px;
+      padding: 12px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      box-shadow: 0 8px 24px rgba(23, 32, 51, 0.06);
+      display: grid;
+      align-content: center;
+      gap: 4px;
+    }
+    .stat b {
+      color: var(--accent);
+      font-size: 22px;
+      line-height: 1;
+    }
+    .stat small {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 750;
+    }
+    .home-body {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 24px 32px 44px;
+      display: grid;
+      gap: 22px;
+    }
+    .scenario-center {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow);
+      padding: 24px;
+    }
+    .section-head {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 20px;
+      align-items: end;
+      margin-bottom: 18px;
+    }
+    .section-head p {
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 900;
+      margin-bottom: 7px;
+    }
+    .section-head h2 {
+      font-size: 24px;
+      line-height: 1.2;
+    }
+    .section-head span {
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 750;
+    }
+    .scenario-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .scenario-card {
+      min-height: 248px;
+      padding: 18px;
+      border: 1px solid var(--line);
+      background: var(--soft);
+      display: grid;
+      grid-template-rows: auto auto 1fr auto auto;
+      gap: 14px;
+    }
+    .scenario-top {
+      display: grid;
+      grid-template-columns: 42px 1fr auto;
+      gap: 12px;
+      align-items: start;
+    }
+    .swatch {
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      background: var(--card-accent);
+      font-size: 18px;
+      font-weight: 900;
+    }
+    .scenario-card small {
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 850;
+    }
+    .scenario-card strong {
+      display: block;
+      margin-top: 4px;
+      font-size: 18px;
+      line-height: 1.25;
+    }
+    .badge {
+      min-width: 58px;
+      min-height: 26px;
+      display: grid;
+      place-items: center;
+      color: var(--card-accent);
+      background: #fff;
+      border: 1px solid color-mix(in srgb, var(--card-accent), transparent 68%);
+      font-size: 11px;
+      font-weight: 900;
+    }
+    .scenario-card p {
+      color: var(--ink);
+      font-size: 13.5px;
+      line-height: 1.55;
+      font-weight: 650;
+    }
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+    .tags span {
+      min-height: 24px;
+      padding: 4px 8px;
+      color: var(--muted);
+      background: #fff;
+      border: 1px solid var(--line);
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .scenario-meta {
+      display: grid;
+      gap: 5px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.35;
+      font-weight: 720;
+    }
+    .scenario-card button {
+      min-height: 38px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 12px;
+      color: #fff;
+      background: var(--card-accent);
+      font-weight: 850;
+    }
+    .workbench {
+      display: none;
+      max-width: 1480px;
+      margin: 0 auto;
+      height: 100vh;
+      padding: 20px 32px;
+      gap: 18px;
+      overflow: hidden;
+    }
+    .workbench.is-active {
+      display: grid;
+      grid-template-columns: 320px minmax(460px, 1fr) 360px;
+      align-items: stretch;
+    }
+    .workflow-panel,
+    .ontology-panel {
+      display: grid;
+      gap: 18px;
+      min-width: 0;
+      height: 100%;
+      min-height: 0;
+      overflow: auto;
+      align-content: start;
+    }
+    .workflow-panel {
+      grid-template-rows: auto minmax(0, 1fr) minmax(0, 0.85fr) auto;
+    }
+    .ontology-panel {
+      grid-template-rows: minmax(0, 1fr) auto;
+    }
+    .workflow-panel > .panel,
+    .ontology-panel > .panel {
+      min-height: 0;
+    }
+    .workflow-panel > .panel:nth-child(2),
+    .workflow-panel > .panel:nth-child(3),
+    .ontology-panel > .panel:first-child {
+      overflow: auto;
+    }
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow);
+      padding: 22px;
+    }
+    .scenario-banner {
+      display: grid;
+      gap: 20px;
+      align-items: start;
+    }
+    .scenario-banner h2 {
+      font-size: 24px;
+      line-height: 1.2;
+      margin-top: 5px;
+    }
+    .scenario-banner p {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.6;
+      max-width: 780px;
+      margin-top: 8px;
+    }
+    .back-btn {
+      min-height: 38px;
+      padding: 0 14px;
+      color: var(--ink);
+      background: var(--soft);
+      border: 1px solid var(--line);
+      font-weight: 850;
+    }
+    .engine-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    .engine {
+      min-height: 128px;
+      padding: 16px;
+      border: 1px solid var(--line);
+      background: var(--soft);
+      display: grid;
+      gap: 10px;
+      align-content: start;
+    }
+    .engine b {
+      color: var(--accent);
+      font-size: 17px;
+      line-height: 1.25;
+    }
+    .engine p {
+      color: var(--muted);
+      font-size: 12.5px;
+      line-height: 1.48;
+      font-weight: 650;
+    }
+    .object-flow {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+    .object {
+      min-height: 56px;
+      padding: 12px 10px;
+      background: #fff;
+      border: 1px solid var(--line);
+      display: grid;
+      grid-template-columns: 112px 1fr;
+      gap: 10px;
+      align-items: center;
+      text-align: left;
+    }
+    .object b {
+      color: var(--teal);
+      font-size: 13px;
+    }
+    .object span {
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.25;
+      font-weight: 700;
+    }
+    .task-board {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+    .workflow-list,
+    .model-status,
+    .capability-list,
+    .ontology-call-list {
+      display: grid;
+      gap: 10px;
+    }
+    .workflow-step,
+    .model-item,
+    .capability-item,
+    .ontology-call {
+      border: 1px solid var(--line);
+      background: var(--soft);
+      padding: 12px;
+      display: grid;
+      gap: 6px;
+    }
+    .capability-item {
+      grid-template-columns: 78px 1fr;
+      align-items: center;
+    }
+    .capability-item b {
+      color: var(--accent);
+      font-size: 12px;
+      line-height: 1.2;
+    }
+    .capability-item span {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.42;
+      font-weight: 650;
+    }
+    .workflow-step {
+      grid-template-columns: 34px 1fr;
+      align-items: start;
+    }
+    .workflow-step i {
+      width: 26px;
+      height: 26px;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      background: var(--accent);
+      font-style: normal;
+      font-size: 12px;
+      font-weight: 900;
+    }
+    .workflow-step b,
+    .model-item b,
+    .capability-item b,
+    .ontology-call b {
+      font-size: 13px;
+      line-height: 1.3;
+    }
+    .workflow-step span,
+    .model-item span,
+    .capability-item span,
+    .ontology-call span {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.42;
+      font-weight: 650;
+    }
+    .status-dot {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      color: var(--green);
+      font-size: 12px;
+      font-weight: 900;
+    }
+    .status-dot::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+    }
+    .form-grid {
+      display: grid;
+      gap: 12px;
+    }
+    label {
+      display: grid;
+      gap: 6px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 850;
+    }
+    input, textarea, select {
+      width: 100%;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+      padding: 10px 11px;
+      min-height: 40px;
+      outline: none;
+    }
+    textarea {
+      min-height: 112px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+    .quick-actions {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .quick-actions button {
+      min-height: 36px;
+      background: #fff;
+      color: var(--teal);
+      border: 1px solid rgba(30, 107, 117, 0.28);
+      font-size: 12px;
+      font-weight: 850;
+    }
+    .doc-preview {
+      min-height: 260px;
+      background: #fff;
+      border: 1px solid var(--line);
+      padding: 18px;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      gap: 14px;
+    }
+    .doc-preview h3 {
+      font-size: 18px;
+      line-height: 1.25;
+    }
+    .doc-body {
+      white-space: pre-wrap;
+      overflow: auto;
+      max-height: 260px;
+      color: var(--ink);
+      background: var(--soft);
+      border: 1px solid var(--line);
+      padding: 14px;
+      font-size: 13px;
+      line-height: 1.62;
+    }
+    .doc-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .primary {
+      min-height: 40px;
+      color: #fff;
+      background: var(--accent);
+      font-weight: 900;
+    }
+    .secondary {
+      min-height: 40px;
+      color: var(--ink);
+      background: var(--soft);
+      border: 1px solid var(--line);
+      font-weight: 850;
+    }
+    .chat-panel {
+      height: 100%;
+      min-height: 0;
+      display: grid;
+      grid-template-rows: auto 1fr auto auto;
+      gap: 12px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow);
+      padding: 18px;
+    }
+    .chat-head {
+      display: grid;
+      gap: 6px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--line);
+    }
+    .chat-head b {
+      font-size: 18px;
+    }
+    .chat-head span {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.45;
+      font-weight: 650;
+    }
+    .messages {
+      overflow: auto;
+      display: grid;
+      align-content: start;
+      gap: 10px;
+      padding-right: 4px;
+    }
+    .msg {
+      padding: 11px 12px;
+      font-size: 12.8px;
+      line-height: 1.5;
+      border: 1px solid var(--line);
+      background: var(--soft);
+    }
+    .msg.user {
+      margin-left: 42px;
+      color: #fff;
+      background: var(--teal);
+      border-color: var(--teal);
+    }
+    .msg.agent {
+      margin-right: 26px;
+    }
+    .chat-input {
+      display: grid;
+      gap: 8px;
+    }
+    .chat-input textarea {
+      min-height: 84px;
+    }
+    .chat-input button {
+      min-height: 42px;
+      color: #fff;
+      background: var(--teal);
+      font-weight: 900;
+    }
+    .toast {
+      min-height: 34px;
+      display: none;
+      align-items: center;
+      padding: 0 12px;
+      color: var(--green);
+      background: #effaf5;
+      border: 1px solid rgba(40, 113, 86, 0.25);
+      font-size: 12px;
+      font-weight: 850;
+    }
+    .toast.is-visible {
+      display: flex;
+    }
+    .self-check {
+      display: grid;
+      gap: 10px;
+      padding-top: 12px;
+      border-top: 1px solid var(--line);
+    }
+    .self-check button {
+      min-height: 38px;
+      color: var(--ink);
+      background: var(--soft);
+      border: 1px solid var(--line);
+      font-weight: 900;
+    }
+    .self-check-output {
+      display: none;
+      max-height: 160px;
+      overflow: auto;
+      padding: 10px;
+      background: #0f172a;
+      color: #d1fae5;
+      font-size: 11.5px;
+      line-height: 1.55;
+      white-space: pre-wrap;
+    }
+    .self-check-output.is-visible {
+      display: block;
+    }
+    @media (max-width: 1120px) {
+      .app { grid-template-columns: 1fr; }
+      .home-title, .section-head, .scenario-banner, .task-board, .workbench.is-active { grid-template-columns: 1fr; }
+      .scenario-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .object-flow { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .workbench { height: auto; overflow: visible; }
+      .workflow-panel, .ontology-panel { height: auto; overflow: visible; }
+      .chat-panel { position: static; height: auto; min-height: 520px; }
+    }
+    @media (max-width: 720px) {
+      .home-stats, .scenario-grid, .engine-grid, .quick-actions, .doc-actions { grid-template-columns: 1fr; }
+      .home-head, .home-body, .workbench { padding-left: 18px; padding-right: 18px; }
+      h1 { font-size: 30px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <main class="main">
+      <section id="homePage">
+        <div class="home-head">
+          <div class="home-title">
+            <div>
+              <div class="kicker">ONTOLOGY SCENARIO CENTER</div>
+              <h1>智能场景中心</h1>
+              <span>知识库负责资料，本体负责业务理解，Agent 负责推动文档与行动。</span>
+            </div>
+            <div class="home-stats">
+              <div class="stat"><b>6</b><small>核心对象</small></div>
+              <div class="stat"><b>1</b><small>场景入口</small></div>
+              <div class="stat"><b>MD</b><small>文档生成</small></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="home-body">
+          <section class="scenario-center">
+            <div class="scenario-grid" id="scenarioGrid"></div>
+          </section>
+        </div>
+      </section>
+
+      <section class="workbench" id="workbench">
+        <aside class="workflow-panel">
+          <section class="panel scenario-banner">
+            <div>
+              <div class="kicker" id="scenarioCategory">售前文档 / 方案生成</div>
+              <h2 id="scenarioTitle">售前资料生成工作台</h2>
+              <p id="scenarioValue">把客户材料、痛点、需求、方案和证据组织成可交付文档。</p>
+            </div>
+            <button class="back-btn" type="button" id="backHome">返回场景中心</button>
+          </section>
+
+          <section class="panel">
+            <div class="section-head">
+              <div>
+                <p>WORKFLOW</p>
+                <h2>场景工作流</h2>
+              </div>
+            </div>
+            <div class="workflow-list">
+              <div class="workflow-step"><i>1</i><div><b>识别输入</b><span>读取客户、项目、材料线索和目标文档。</span></div></div>
+              <div class="workflow-step"><i>2</i><div><b>调用本体</b><span>匹配客户、痛点、需求、方案、证据对象。</span></div></div>
+              <div class="workflow-step"><i>3</i><div><b>生成文档</b><span>按对话意图生成 Markdown 草稿。</span></div></div>
+              <div class="workflow-step"><i>4</i><div><b>质量检查</b><span>检查来源、缺口、过度承诺和下一步动作。</span></div></div>
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="section-head">
+              <div>
+                <p>CAPABILITY MAP</p>
+                <h2>融合能力</h2>
+              </div>
+            </div>
+            <div class="capability-list">
+              <div class="capability-item"><b>客户研究</b><span>生成客户画像、项目背景、角色诉求和拜访准备。</span></div>
+              <div class="capability-item"><b>方案资料</b><span>生成售前报告、需求矩阵、PPT 大纲和补资料清单。</span></div>
+              <div class="capability-item"><b>本体建模</b><span>生成对象定义、关系规则和字段口径。</span></div>
+              <div class="capability-item"><b>Agent流程</b><span>生成工作流、任务链、输入输出和质量门。</span></div>
+              <div class="capability-item"><b>质量复盘</b><span>生成质检报告、风险缺口和价值闭环沉淀。</span></div>
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="section-head">
+              <div>
+                <p>MODEL STATUS</p>
+                <h2>调用模型运行情况</h2>
+              </div>
+            </div>
+            <div class="model-status">
+              <div class="model-item"><b>对话模型</b><span class="status-dot">READY</span><span>当前为本地模板模拟，后续可接真实 LLM。</span></div>
+              <div class="model-item"><b>本体检索</b><span class="status-dot">READY</span><span>按对象链检索客户、材料、痛点、需求和证据。</span></div>
+              <div class="model-item"><b>质量门</b><span class="status-dot">READY</span><span>页面内自检与脚本验收均可用。</span></div>
+            </div>
+          </section>
+        </aside>
+
+        <section class="chat-panel">
+          <div class="chat-head">
+            <b>对话生成文档</b>
+            <span>直接说要生成什么资料。系统会按售前场景、本体对象链、Agent 工作流和质量规则组织输出。</span>
+          </div>
+          <div class="messages" id="messages">
+            <div class="msg agent">你可以输入：生成客户研究、售前准备报告、需求矩阵、PPT 页面大纲、补资料清单、本体对象、Agent 工作流、质量检查报告、价值复盘。</div>
+          </div>
+          <div class="doc-preview">
+            <h3 id="docTitle">生成结果</h3>
+            <div class="doc-body" id="docBody">在下方对话框输入想要的资料类型，例如“生成客户研究”“生成 Agent 工作流”“生成质量检查报告”，即可生成 Markdown 草稿。</div>
+            <div class="doc-actions">
+              <button class="secondary" type="button" id="copyDoc">复制 Markdown</button>
+              <button class="primary" type="button" id="downloadDoc">下载 MD</button>
+            </div>
+          </div>
+          <div class="chat-input">
+            <textarea id="chatText" placeholder="例如：根据当前材料生成一份售前准备报告，并列出 P1 缺口。也可以输入：生成客户研究 / Agent 工作流 / 质量检查报告。"></textarea>
+            <button type="button" id="sendChat">生成文档</button>
+            <div class="self-check">
+              <button type="button" id="runSelfCheck">运行页面自检</button>
+              <div class="self-check-output" id="selfCheckOutput"></div>
+            </div>
+            <div class="toast" id="toast">已生成</div>
+          </div>
+        </section>
+
+        <aside class="ontology-panel">
+          <section class="panel">
+            <div class="section-head">
+              <div>
+                <p>ONTOLOGY CALLS</p>
+                <h2>对话调用本体内容</h2>
+              </div>
+              <span>业务对象链</span>
+            </div>
+            <div class="ontology-call-list">
+              <div class="ontology-call"><b>Customer</b><span>苏州固锝 / Oracle EBS 重构优化项目 / 方案准备</span></div>
+              <div class="ontology-call"><b>Material</b><span>M-001 调研报告、M-002 计划纪要、M-004 部门需求台账。</span></div>
+              <div class="ontology-call"><b>Pain</b><span>P-001 系统边界复杂、P-002 成本体外、P-003 计划依赖人工。</span></div>
+              <div class="ontology-call"><b>Requirement</b><span>R-001 系统边界、R-002 成本闭环、R-003 MRP 试点。</span></div>
+              <div class="ontology-call"><b>Solution</b><span>S-001 ERP 主干、S-002 主数据、S-003 成本闭环、S-004 MRP 试点。</span></div>
+              <div class="ontology-call"><b>Evidence</b><span>E-001 项目定位证据、E-003 计划协同证据。</span></div>
+              <div class="ontology-call"><b>Action</b><span>补齐架构接口、成本样本、计划参数和主数据样例。</span></div>
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="section-head">
+              <div>
+                <p>THREE ENGINES</p>
+                <h2>知识库 / 本体 / Agent 三角色协同</h2>
+              </div>
+            </div>
+            <div class="engine-grid">
+              <article class="engine"><b>知识库</b><p>负责资料、制度、案例、模板和 FAQ。</p></article>
+              <article class="engine"><b>本体</b><p>负责业务对象、关系、状态、规则和动作。</p></article>
+              <article class="engine"><b>Agent</b><p>负责根据对话推动文档生成和下一步行动。</p></article>
+            </div>
+          </section>
+        </aside>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const scenarios = [
+      {
+        id: 'presales',
+        category: '场景入口 / 售前文档',
+        title: '售前智能助手',
+        value: '把客户研究、痛点抽取、需求矩阵、方案模块、本体建模、Agent 工作流、质量检查和价值复盘融合到一个对话工作台。',
+        tags: ['客户研究', '方案生成', '本体建模', '质量复盘'],
+        users: ['售前顾问', '方案负责人'],
+        artifacts: ['客户研究', '售前报告', '需求矩阵', 'PPT大纲', '质检报告'],
+        status: '可用',
+        accent: '#9a244b',
+        icon: '文'
+      },
+      {
+        id: 'ontology',
+        category: '本体建模 / 语义治理',
+        title: '业务本体建模台',
+        value: '定义业务对象、关系、状态、规则和动作，让 AI 不只查资料，而是能理解业务。',
+        tags: ['对象模型', '关系规则', '字段字典'],
+        users: ['知识库负责人', 'AI产品负责人'],
+        artifacts: ['本体对象定义', '关系规则表'],
+        status: 'MVP',
+        accent: '#1e6b75',
+        icon: '体'
+      },
+      {
+        id: 'workflow',
+        category: 'Agent 编排 / 流程执行',
+        title: 'Agent 工作流编排台',
+        value: '把知识库、本体服务、文档模板和质检规则编排成可执行任务链。',
+        tags: ['A1-A10', '任务链', '质量门'],
+        users: ['Agent设计者', '售前负责人'],
+        artifacts: ['运行手册', '执行记录'],
+        status: '样板',
+        accent: '#315f9f',
+        icon: '流'
+      },
+      {
+        id: 'quality',
+        category: '质量检查 / 风险控制',
+        title: '输出质量检查台',
+        value: '检查来源、编号、证据、过度承诺、缺资料和页面质量，生成可执行修正建议。',
+        tags: ['证据链', 'P1缺口', '版面风险'],
+        users: ['售前负责人', '质量复核人'],
+        artifacts: ['质检清单', '缺口列表'],
+        status: '可用',
+        accent: '#287156',
+        icon: '检'
+      },
+      {
+        id: 'value',
+        category: '价值闭环 / 复盘沉淀',
+        title: '价值闭环沉淀台',
+        value: '把交付结果、客户反馈和赢输单经验回写为规则、案例、Prompt 和本体版本变更。',
+        tags: ['项目复盘', '案例沉淀', '规则演进'],
+        users: ['销售负责人', '知识管理者'],
+        artifacts: ['复盘报告', '规则候选'],
+        status: '规划',
+        accent: '#9a7428',
+        icon: '值'
+      }
+    ];
+
+    const scenarioMap = Object.fromEntries(scenarios.map((item) => [item.id, item]));
+    let activeScenario = scenarioMap.presales;
+    let currentDocType = 'prep';
+    let currentMarkdown = '';
+    const defaultInput = {
+      customerName: '苏州固锝',
+      projectName: 'Oracle EBS 重构优化项目',
+      brief: '客户希望通过 ERP 主干重构提升经营透明度，当前存在系统边界复杂、成本核算体外、计划排产依赖人工经验、主数据分散等问题。'
+    };
+
+    function renderScenarios() {
+      const grid = document.getElementById('scenarioGrid');
+      const homeScenarios = scenarios.filter((scenario) => scenario.id === 'presales');
+      grid.innerHTML = homeScenarios.map((scenario) => `
+        <article class="scenario-card" style="--card-accent:${scenario.accent}">
+          <div class="scenario-top">
+            <span class="swatch">${scenario.icon}</span>
+            <div>
+              <small>${scenario.category}</small>
+              <strong>${scenario.title}</strong>
+            </div>
+            <span class="badge">${scenario.status}</span>
+          </div>
+          <p>${scenario.value}</p>
+          <div class="tags">${scenario.tags.map((tag) => `<span>${tag}</span>`).join('')}</div>
+          <div class="scenario-meta">
+            <span>适用：${scenario.users.join(' / ')}</span>
+            <span>产物：${scenario.artifacts.join(' / ')}</span>
+          </div>
+          <button type="button" data-open="${scenario.id}">进入场景 <span>→</span></button>
+        </article>
+      `).join('');
+    }
+
+    function openScenario(id) {
+      activeScenario = scenarioMap[id] || scenarioMap.presales;
+      document.getElementById('homePage').style.display = 'none';
+      document.getElementById('workbench').classList.add('is-active');
+      document.getElementById('scenarioCategory').textContent = activeScenario.category;
+      document.getElementById('scenarioTitle').textContent = activeScenario.title;
+      document.getElementById('scenarioValue').textContent = activeScenario.value;
+      addMessage('agent', `已进入「${activeScenario.title}」。你可以直接要求我生成客户研究、售前准备报告、需求矩阵、PPT 页面大纲、本体对象、Agent 工作流、质量检查报告或价值复盘。`);
+    }
+
+    function backHome() {
+      document.getElementById('homePage').style.display = '';
+      document.getElementById('workbench').classList.remove('is-active');
+    }
+
+    function getInputs() {
+      return {
+        customerName: defaultInput.customerName,
+        projectName: defaultInput.projectName,
+        docType: currentDocType,
+        brief: defaultInput.brief
+      };
+    }
+
+    function inferDocType(text, fallback) {
+      if (/补资料|资料清单|缺口|待补/.test(text)) return 'request';
+      if (/客户研究|客户画像|拜访|调研|角色诉求|客户分析/.test(text)) return 'research';
+      if (/PPT|页面|大纲|幻灯片/.test(text)) return 'ppt';
+      if (/痛点|问题卡|问题清单|业务问题/.test(text)) return 'pain';
+      if (/方案模块|解决方案|方案清单|能力模块/.test(text)) return 'solution';
+      if (/Agent|工作流|编排|任务链|流程/.test(text)) return 'workflow';
+      if (/质检|质量|检查|风险|过度承诺/.test(text)) return 'quality';
+      if (/复盘|价值|闭环|沉淀|赢单|输单/.test(text)) return 'value';
+      if (/矩阵|需求/.test(text)) return 'matrix';
+      if (/本体|对象|关系|语义/.test(text)) return 'ontology';
+      if (/报告|售前|准备/.test(text)) return 'prep';
+      return fallback || 'prep';
+    }
+
+    function buildMarkdown(type, input, userText = '') {
+      const titleMap = {
+        research: '客户研究报告',
+        prep: '售前准备报告',
+        matrix: '需求矩阵',
+        ppt: 'PPT 页面大纲',
+        request: '客户补资料清单',
+        ontology: '本体对象定义',
+        pain: '痛点问题卡',
+        solution: '方案模块清单',
+        workflow: 'Agent 工作流',
+        quality: '质量检查报告',
+        value: '价值复盘报告'
+      };
+      const common = `客户：${input.customerName}\n项目：${input.projectName}\n场景：${activeScenario.title}\n生成依据：${input.brief || '待补充'}\n用户指令：${userText || '快捷生成'}\n`;
+
+      if (type === 'research') {
+        return `# ${input.customerName}${titleMap[type]}\n\n${common}\n## 1. 客户画像\n\n| 对象 | 当前判断 | 售前意义 |\n|---|---|---|\n| 客户 | 苏州固锝，半导体制造相关企业 | 关注经营透明度、成本闭环和制造协同 |\n| 项目 | Oracle EBS 重构优化 | 不是单点系统升级，而是 ERP 主干治理 |\n| 阶段 | 方案准备 / 需求澄清 | 需要把材料转成范围、需求和证据 |\n\n## 2. 关键角色诉求\n\n| 角色 | 可能关注 | 沟通重点 |\n|---|---|---|\n| 管理层 | 经营透明、成本归因、项目风险 | 用价值闭环说明为什么现在要做 |\n| 财务 / 成本负责人 | 成本核算、月结、责任归属 | 明确成本对象、规则和报表口径 |\n| 生产 / 计划负责人 | 排产、MRP、物料协同 | 先做试点边界，不承诺一次性全量落地 |\n| IT 负责人 | 系统边界、接口、数据质量 | 明确集成范围、主数据和权限责任 |\n\n## 3. 拜访准备问题\n\n1. 当前 EBS 与外围系统边界如何划分？\n2. 成本核算哪些环节仍在系统外完成？\n3. 计划排产依赖哪些 Excel、经验规则和人工判断？\n4. 哪些主数据口径最影响报价、计划和成本分析？`;
+      }
+
+      if (type === 'matrix') {
+        return `# ${input.customerName}${titleMap[type]}\n\n${common}\n## 1. 需求矩阵\n\n| 编号 | 需求 | 关联痛点 | 方案模块 | 证据 | 优先级 | 状态 |\n|---|---|---|---|---|---|---|\n| R-001 | 明确系统边界和接口范围 | P-001 | S-001 | E-001 | P1 | 待确认 |\n| R-002 | 建立成本核算与经营责任闭环 | P-002 | S-003 | E-001 | P1 | 待补资料 |\n| R-003 | 验证 MRP 试点边界和计划参数 | P-003 | S-004 | E-003 | P1 | 待确认 |\n\n## 2. 质检提示\n\n- 每条需求必须能追溯到 M/P/S/E 编号。\n- P1 需求必须进入补资料清单。\n- 未经客户确认的内容只能标为待确认。`;
+      }
+
+      if (type === 'ppt') {
+        return `# ${input.customerName}${titleMap[type]}\n\n${common}\n## 1. 页面链路\n\n| 页码 | 标题判断句 | 叙事阶段 | 主视觉 | 支撑对象 |\n|---|---|---|---|---|\n| SL-001 | 项目不是系统升级，而是经营质量提升的一期工程 | WHY | 项目定位图 | M-001 / P-001 |\n| SL-002 | 当前问题的本质是系统、数据和责任没有闭环 | GAP | 因果链 | P-001~P-004 |\n| SL-003 | 一期应先交付 ERP 主干、主数据和成本闭环 | WHAT | 范围地图 | S-001~S-003 |\n| SL-004 | 阶段 0 决定范围、报价、排期和验收能否成立 | HOW | 阶段门 | R-001~R-003 |\n| SL-005 | 方案价值是经营穿透、成本闭环和可复制模板 | VALUE | 价值闭环 | S-001~S-004 |\n\n## 2. 页面规则\n\n- 标题必须是判断句。\n- 每页只保留 3-5 个要点。\n- 每页必须有 Takeaway 和证据对象。`;
+      }
+
+      if (type === 'request') {
+        return `# ${input.customerName}${titleMap[type]}\n\n${common}\n## 1. P1 必须补齐\n\n| 编号 | 资料项 | 用途 | 影响决策 | 状态 |\n|---|---|---|---|---|\n| MR-P1-001 | 系统架构图、接口清单、自研平台功能清单 | 确认系统边界 | 范围 / 报价 | 待请求 |\n| MR-P1-002 | 成本报表、月结清单、典型工单样本 | 验证成本闭环 | 周期 / 验收 | 待请求 |\n| MR-P1-003 | Excel 排产模板、计划参数、关键物料清单 | 判断 MRP 试点边界 | 方案承诺 | 待请求 |\n\n## 2. 对客户的话术\n\n为将方案推进到可报价、可排期、可验收状态，建议优先补齐以上 P1 资料。这些资料不是泛泛收集，而是用于确认范围、成本规则、计划参数和验收口径。`;
+      }
+
+      if (type === 'pain') {
+        return `# ${input.customerName}${titleMap[type]}\n\n${common}\n## 1. 痛点卡\n\n| 编号 | 痛点 | 业务影响 | 证据 | 追问 |\n|---|---|---|---|---|\n| P-001 | 系统边界复杂 | 经营分析难以追因，项目范围容易失控 | M-001 | 外围系统、接口、手工台账分别有哪些？ |\n| P-002 | 成本核算体外 | 成本责任无法沉到订单、产品和事业部 | M-001 | 成本差异目前如何归因？ |\n| P-003 | 排产依赖人工经验 | MRP 难以直接落地，计划结果不可复盘 | M-002 | 哪些物料适合先做试点？ |\n| P-004 | 主数据分散 | 需求、报价、计划、成本口径不一致 | M-004 | 哪些字段必须先统一？ |\n\n## 2. 转需求规则\n\n- 每个痛点必须对应一个可验证需求。\n- 没有来源的痛点只能标为假设。\n- 影响范围不清楚的痛点必须进入补资料清单。`;
+      }
+
+      if (type === 'solution') {
+        return `# ${input.customerName}${titleMap[type]}\n\n${common}\n## 1. 方案模块\n\n| 编号 | 模块 | 解决什么问题 | 输入 | 输出 |\n|---|---|---|---|---|\n| S-001 | ERP 主干与系统边界治理 | 系统边界复杂、接口不清 | 架构图、接口清单、系统清单 | 目标架构、范围边界、接口责任表 |\n| S-002 | 主数据治理 | 物料、BOM、供应商、指标口径分散 | 主数据样例、字段清单 | 主数据规则、编码口径、责任人 |\n| S-003 | 成本闭环 | 成本核算体外、责任归因不足 | 成本报表、月结清单、工单样本 | 成本对象、核算规则、分析路径 |\n| S-004 | MRP 试点 | 计划排产依赖人工经验 | 计划模板、关键物料、参数 | 试点范围、计划参数、验证标准 |\n\n## 2. 方案边界\n\n- 一期不承诺全量智能排产，先做典型物料和典型场景验证。\n- 未确认接口和主数据前，不输出固定报价与排期。\n- 每个模块必须绑定需求、证据和验收口径。`;
+      }
+
+      if (type === 'ontology') {
+        return `# ${input.customerName}${titleMap[type]}\n\n${common}\n## 1. 核心对象\n\n| 对象 | 定义 | 关键字段 | 关系 |\n|---|---|---|---|\n| Customer | 客户与商机主体 | 名称、行业、阶段、角色 | 提出需求、拥有材料 |\n| Material | 事实来源 | 编号、类型、可信度、用途 | 支撑痛点、证据 |\n| Pain | 客户业务问题 | 描述、影响、来源、可信度 | 派生需求 |\n| Requirement | 可响应需求 | 优先级、状态、验收口径 | 被方案响应 |\n| Solution | 方案模块 | 能力、输入、输出、风险 | 响应需求 |\n| Evidence | 证明材料 | 来源、证明点、可公开程度 | 支撑判断 |\n| Action | 下一步动作 | 责任人、截止时间、状态 | 推动闭环 |\n\n## 2. 规则\n\n- 需求必须来自痛点或客户明确材料。\n- 方案必须绑定至少一个需求。\n- 对外结论必须绑定证据。\n- 缺资料必须进入 Action 或补资料清单。`;
+      }
+
+      if (type === 'workflow') {
+        return `# ${input.customerName}${titleMap[type]}\n\n${common}\n## 1. Agent 任务链\n\n| 步骤 | Agent 动作 | 输入 | 输出 | 质量门 |\n|---|---|---|---|---|\n| A1 | 资料读取 | 调研报告、纪要、台账 | Material 清单 | 来源编号完整 |\n| A2 | 客户研究 | Material、公开背景 | 客户画像、角色诉求 | 不写无来源事实 |\n| A3 | 痛点抽取 | Material、访谈线索 | Pain 卡 | 每条痛点有影响和追问 |\n| A4 | 需求生成 | Pain、客户目标 | Requirement 矩阵 | 需求可验收 |\n| A5 | 方案匹配 | Requirement、本体规则 | Solution 模块 | 方案绑定需求 |\n| A6 | 文档生成 | 模板、对象链 | 报告、PPT、清单 | 标题是判断句 |\n| A7 | 质量检查 | 生成文档、证据链 | 风险与修正建议 | 缺资料进入 Action |\n| A8 | 价值沉淀 | 交付结果、反馈 | 案例、规则、Prompt | 可复用、可追溯 |\n\n## 2. 执行原则\n\n- 知识库负责资料，本体负责业务理解，Agent 负责推动动作。\n- 每轮对话都要更新对象、状态、缺口和下一步。\n- 输出资料默认保留 R/P/S/E/M 追溯链。`;
+      }
+
+      if (type === 'quality') {
+        return `# ${input.customerName}${titleMap[type]}\n\n${common}\n## 1. 质量检查结果\n\n| 检查项 | 结果 | 风险 | 修正动作 |\n|---|---|---|---|\n| 来源编号 | 待加强 | 部分结论可能无法追溯 | 为每条痛点绑定 M 编号 |\n| 需求闭环 | 通过 | P1 需求已形成矩阵 | 补充验收口径 |\n| 方案边界 | 待加强 | MRP 容易被理解为全量承诺 | 改为试点验证表达 |\n| 证据对象 | 待补 | 成本样本和接口清单不足 | 进入补资料清单 |\n| 下一步动作 | 通过 | 已形成阶段 0 动作 | 明确责任人与截止时间 |\n\n## 2. 对外输出红线\n\n- 不说“全面打通”“自动优化全部计划”等过度承诺。\n- 未拿到接口清单前，不承诺固定集成范围。\n- 未拿到成本样本前，不承诺成本分析颗粒度。\n- 未完成阶段 0 前，不把估算写成正式报价。`;
+      }
+
+      if (type === 'value') {
+        return `# ${input.customerName}${titleMap[type]}\n\n${common}\n## 1. 价值闭环\n\n| 价值对象 | 当前目标 | 衡量方式 | 沉淀资产 |\n|---|---|---|---|\n| 经营透明度 | 管理层能追踪订单、产品、事业部成本 | 报表口径一致性、追溯路径 | 经营分析方案模块 |\n| 成本闭环 | 成本规则从体外转入系统闭环 | 月结周期、差异归因效率 | 成本闭环案例卡 |\n| 计划协同 | MRP 从经验判断转向试点验证 | 关键物料试点准确性 | MRP 试点模板 |\n| 售前效率 | 材料到方案页自动化 | 报告、矩阵、PPT 生成时间 | Prompt、页面模板、质检清单 |\n\n## 2. 回写知识库\n\n- 将痛点、需求、方案、证据沉淀为案例卡。\n- 将本体对象和规则沉淀为业务语义版本。\n- 将质量问题沉淀为检查清单。\n- 将可复用表达沉淀为售前 Prompt 模板。`;
+      }
+
+      return `# ${input.customerName}${titleMap[type]}\n\n${common}\n## 1. 核心判断\n\n${input.customerName} 当前不应被简单定位为系统升级项目，而应定位为围绕业务对象、关系、规则和动作闭环的经营质量提升项目。\n\n## 2. 客户问题\n\n| 编号 | 问题 | 影响 | 来源 |\n|---|---|---|---|\n| P-001 | 系统边界复杂，经营分析不可信 | 管理层难以追因 | M-001 |\n| P-002 | 成本核算体外和手工化 | 责任闭环不足 | M-001 |\n| P-003 | 计划排产依赖人工经验 | MRP 难以落地 | M-002 |\n\n## 3. 建议方案\n\n| 模块 | 建议 | 输出 |\n|---|---|---|\n| S-001 ERP 主干治理 | 明确系统边界、接口和主流程 | 目标架构和范围边界 |\n| S-002 主数据治理 | 统一物料、BOM、供应商和指标口径 | 主数据规则清单 |\n| S-003 成本闭环 | 建立订单、产品、事业部成本追溯 | 成本闭环方案 |\n| S-004 MRP 试点 | 先做典型物料和典型场景试点 | 试点验证计划 |\n\n## 4. 下一步动作\n\n1. 补齐 P1 资料。\n2. 确认阶段 0 范围。\n3. 生成需求矩阵和 PPT 页面对象。\n4. 运行输出质检。`;
+    }
+
+    function setDocument(type, userText = '') {
+      const input = getInputs();
+      const markdown = buildMarkdown(type, input, userText);
+      currentMarkdown = markdown;
+      const titleMap = {
+        research: '客户研究报告',
+        prep: '售前准备报告',
+        matrix: '需求矩阵',
+        ppt: 'PPT 页面大纲',
+        request: '客户补资料清单',
+        ontology: '本体对象定义',
+        pain: '痛点问题卡',
+        solution: '方案模块清单',
+        workflow: 'Agent 工作流',
+        quality: '质量检查报告',
+        value: '价值复盘报告'
+      };
+      document.getElementById('docTitle').textContent = titleMap[type] || '生成结果';
+      document.getElementById('docBody').textContent = markdown;
+      currentDocType = type;
+      showToast('已生成 ' + (titleMap[type] || '文档'));
+      return markdown;
+    }
+
+    function addMessage(role, text) {
+      const messages = document.getElementById('messages');
+      const div = document.createElement('div');
+      div.className = 'msg ' + role;
+      div.textContent = text;
+      messages.appendChild(div);
+      messages.scrollTop = messages.scrollHeight;
+    }
+
+    function showToast(text) {
+      const toast = document.getElementById('toast');
+      toast.textContent = text;
+      toast.classList.add('is-visible');
+      window.setTimeout(() => toast.classList.remove('is-visible'), 1600);
+    }
+
+    function downloadMarkdown() {
+      if (!currentMarkdown) setDocument(currentDocType);
+      const blob = new Blob([currentMarkdown], { type: 'text/markdown;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const input = getInputs();
+      a.href = url;
+      a.download = `${input.customerName}-${document.getElementById('docTitle').textContent}.md`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function runSelfCheck() {
+      const cases = [
+        ['首页场景中心', Boolean(document.querySelector('#scenarioGrid')) && document.querySelectorAll('.scenario-card').length === 1],
+        ['三栏工作台', Boolean(document.querySelector('.workflow-panel')) && Boolean(document.querySelector('.chat-panel')) && Boolean(document.querySelector('.ontology-panel'))],
+        ['左栏工作流与模型状态', Boolean(document.querySelector('.workflow-list')) && Boolean(document.querySelector('.model-status'))],
+        ['中栏对话窗口', Boolean(document.querySelector('#messages')) && Boolean(document.querySelector('#chatText')) && Boolean(document.querySelector('#sendChat'))],
+        ['右栏本体调用内容', Boolean(document.querySelector('.ontology-call-list')) && document.querySelectorAll('.ontology-call').length >= 7],
+        ['三角色引擎', ['知识库', '本体', 'Agent'].every((term) => document.body.textContent.includes(term))],
+        ['本体对象链', ['Customer', 'Material', 'Pain', 'Requirement', 'Solution', 'Evidence', 'Action'].every((term) => document.body.textContent.includes(term))],
+        ['对话生成区', Boolean(document.querySelector('#chatText')) && Boolean(document.querySelector('#sendChat'))],
+        ['文档预览区', Boolean(document.querySelector('#docBody')) && Boolean(document.querySelector('#docTitle'))],
+        ['复制下载动作', Boolean(document.querySelector('#copyDoc')) && Boolean(document.querySelector('#downloadDoc'))],
+        ['多类资料生成', ['research', 'prep', 'matrix', 'ppt', 'request', 'ontology', 'pain', 'solution', 'workflow', 'quality', 'value'].every((type) => buildMarkdown(type, getInputs()).length > 120)]
+      ];
+      const failed = cases.filter(([, passed]) => !passed);
+      const lines = [
+        '# 页面自检',
+        ...cases.map(([name, passed]) => `${passed ? 'PASS' : 'FAIL'} - ${name}`),
+        `status: ${failed.length ? 'FAIL' : 'PASS'}`
+      ];
+      const output = document.getElementById('selfCheckOutput');
+      output.textContent = lines.join('\n');
+      output.classList.add('is-visible');
+      showToast(failed.length ? '自检发现问题' : '页面自检 PASS');
+      return !failed.length;
+    }
+
+    renderScenarios();
+    document.getElementById('scenarioGrid').addEventListener('click', (event) => {
+      const button = event.target.closest('[data-open]');
+      if (button) openScenario(button.dataset.open);
+    });
+    document.getElementById('backHome').addEventListener('click', backHome);
+    document.getElementById('sendChat').addEventListener('click', () => {
+      const text = document.getElementById('chatText').value.trim();
+      if (!text) return;
+      addMessage('user', text);
+      const type = inferDocType(text, currentDocType);
+      setDocument(type, text);
+      addMessage('agent', `已按「${activeScenario.title}」生成 ${document.getElementById('docTitle').textContent}。我已保留对象链、证据和下一步动作。`);
+      document.getElementById('chatText').value = '';
+    });
+    document.getElementById('copyDoc').addEventListener('click', async () => {
+      if (!currentMarkdown) setDocument(currentDocType);
+      try {
+        await navigator.clipboard.writeText(currentMarkdown);
+        showToast('Markdown 已复制');
+      } catch (error) {
+        showToast('复制失败，请手动选择文本');
+      }
+    });
+    document.getElementById('downloadDoc').addEventListener('click', downloadMarkdown);
+    document.getElementById('runSelfCheck').addEventListener('click', runSelfCheck);
+  </script>
+</body>
+</html>
